@@ -141,9 +141,9 @@ export default async function DetalleVacante({ params }: Props) {
               { I: Users, t: "Plazas", d: String(v.vacantes_disponibles ?? 1) },
               { I: CalendarDays, t: "Publicada", d: `${formatearFecha(publicada)} (${haceCuanto(publicada)})` },
             ].map(({ I, t, d }) => (
-              <div key={t} className="flex gap-3">
-                <I aria-hidden className="mt-0.5 size-5 shrink-0 text-azul" />
-                <div><dt className="text-xs font-semibold uppercase tracking-wide text-gris-500">{t}</dt><dd className="font-semibold text-navy">{d}</dd></div>
+              <div key={t} className="relative pl-8">
+                <dt className="text-xs font-semibold uppercase tracking-wide text-gris-500"><I aria-hidden className="absolute left-0 top-0.5 size-5 text-azul" />{t}</dt>
+                <dd className="font-semibold text-navy">{d}</dd>
               </div>
             ))}
           </dl>

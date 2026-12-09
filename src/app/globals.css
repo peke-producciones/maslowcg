@@ -60,6 +60,8 @@
   }
   p { text-wrap: pretty; }
   a { @apply text-navy-600 underline-offset-4; }
+  /* Enlaces dentro de un texto: subrayados, no solo por color (WCAG 1.4.1). */
+  :where(p, li, label, dd, td, figcaption, small) a:not([class]) { text-decoration-line: underline; }
   ::selection { @apply bg-cian/30 text-noche; }
 
   /* Foco visible y consistente (WCAG 2.4.7) */

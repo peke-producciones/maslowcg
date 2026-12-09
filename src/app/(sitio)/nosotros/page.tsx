@@ -54,7 +54,7 @@ export default async function Nosotros() {
         <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {pilares.map((p, i) => (
             <li key={p.titulo} className="rounded-2xl bg-white p-6 ring-1 ring-gris-200">
-              <span className="text-sm font-bold text-azul">{String(i + 1).padStart(2, "0")}</span>
+              <span className="text-sm font-bold text-azul-700">{String(i + 1).padStart(2, "0")}</span>
               <h3 className="mt-2 text-lg">{p.titulo}</h3>
               <p className="mt-2 text-gris-600">{p.texto}</p>
             </li>

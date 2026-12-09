@@ -48,6 +48,7 @@ supabase/.temp
 # Playwright
 /test-results/
 /playwright-report/
+/e2e-reporte/
 /e2e/.auth/
 
 # Exportaciones con datos de clientes o candidatos: NUNCA al repositorio (es público)
