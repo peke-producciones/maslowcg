@@ -56,6 +56,11 @@ async function main() {
       console.log(`✅ Cuenta creada: ${m.nombre} ${m.apellidos} <${correo}>${local ? "" : " (invitación enviada)"}`);
     } else {
       console.log(`↻ Ya existía: ${m.nombre} ${m.apellidos} <${correo}>`);
+      if (local) {
+        // En local se fija la contraseña temporal para poder entrar sin correo de invitación.
+        const { error } = await sb.auth.admin.updateUserById(usuario.id, { password, email_confirm: true });
+        if (error) throw error;
+      }
     }
 
     const nombreCompleto = m.titulo ? `${m.titulo} ${m.nombre}` : m.nombre;

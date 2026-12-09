@@ -19,7 +19,7 @@ const esquema = z.object({
   consentimiento: z.literal("on", { error: "Necesitamos su autorización para responderle" }),
 });
 
-const CAMPOS = ["nombre", "empresa", "correo", "telefono", "ciudad", "servicio", "mensaje"];
+const CAMPOS = ["nombre", "empresa", "correo", "telefono", "ciudad", "servicio", "mensaje", "consentimiento"];
 
 export async function enviarContacto(_: EstadoFormulario, fd: FormData): Promise<EstadoFormulario> {
   const valores = valoresDe(fd, CAMPOS);

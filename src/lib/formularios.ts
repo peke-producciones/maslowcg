@@ -6,6 +6,9 @@ export type EstadoFormulario = {
   mensaje?: string;
   errores?: Record<string, string>;
   valores?: Record<string, string>;
+  /** Flujo de cuenta: mostrar el paso para escribir el código enviado por correo. */
+  paso?: "codigo";
+  correo?: string;
 };
 
 /** Primer mensaje de error por campo. */
@@ -33,3 +36,7 @@ export const telefono = z.string().trim().transform((v) => v.replace(/[^\d+]/g, 
 export const telefonoOpcional = z.string().trim().transform((v) => v.replace(/[^\d+]/g, ""))
   .pipe(z.union([z.literal(""), z.string().regex(/^(\+?52)?\d{10}$/, "Escriba un teléfono de 10 dígitos")]))
   .transform((v) => v || null);
+
+/** Contraseña: mínimo 8 caracteres con letras y números (igual que la regla de Supabase). */
+export const contrasena = z.string().min(8, "Use al menos 8 caracteres").max(72, "Máximo 72 caracteres")
+  .regex(/[A-Za-zÁÉÍÓÚÑáéíóúñ]/, "Incluya al menos una letra").regex(/\d/, "Incluya al menos un número");

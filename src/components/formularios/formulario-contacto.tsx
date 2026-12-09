@@ -45,7 +45,7 @@ export function FormularioContacto({ servicios, servicioInicial }: { servicios: 
       <div aria-hidden className="absolute -left-[9999px]">
         <label>No llenar <input name="sitio_web" tabIndex={-1} autoComplete="off" /></label>
       </div>
-      <Casilla name="consentimiento" required error={e.consentimiento}
+      <Casilla name="consentimiento" required defaultChecked={v.consentimiento === "on"} error={e.consentimiento}
         etiqueta={<>He leído el <Link href="/aviso-de-privacidad" target="_blank">aviso de privacidad</Link> y autorizo a Maslow a usar mis datos para responder esta solicitud.</>} />
       <Turnstile />
       <Boton type="submit" tamano="lg" disabled={enviando} className="w-full sm:w-auto">{enviando ? "Enviando…" : "Enviar mensaje"}</Boton>

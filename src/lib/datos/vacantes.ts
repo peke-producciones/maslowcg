@@ -75,6 +75,12 @@ export const obtenerVacante = (slug: string) =>
     { tags: ["vacantes", `vacante:${slug}`], revalidate: 300 },
   )();
 
+/** Lectura sin caché (para postularse: siempre el estado actual). */
+export async function obtenerVacanteFresca(slug: string) {
+  const { data } = await crearClientePublico().from("vacantes_publicas").select("*").eq("slug", slug).maybeSingle();
+  return data;
+}
+
 /** Para vacantes que ya no están publicadas (QR y enlaces viejos). */
 export async function resolverVacante(params: { slug?: string; legacy?: number }) {
   const { data } = await crearClientePublico().rpc("resolver_vacante", { p_slug: params.slug, p_legacy: params.legacy });

@@ -11,7 +11,12 @@ export function MenuMovil() {
   const pathname = usePathname();
   const boton = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => setAbierto(false), [pathname]);
+  // Cerrar el menú al cambiar de página (ajuste de estado durante el render, sin efecto).
+  const [rutaPrevia, setRutaPrevia] = useState(pathname);
+  if (rutaPrevia !== pathname) {
+    setRutaPrevia(pathname);
+    setAbierto(false);
+  }
   useEffect(() => {
     if (!abierto) return;
     const esc = (e: KeyboardEvent) => { if (e.key === "Escape") { setAbierto(false); boton.current?.focus(); } };

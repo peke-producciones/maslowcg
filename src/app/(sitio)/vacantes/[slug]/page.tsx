@@ -7,6 +7,7 @@ import { Insignia } from "@/components/ui/insignia";
 import { Compartir } from "@/components/vacantes/compartir";
 import { TarjetaVacante } from "@/components/vacantes/tarjeta-vacante";
 import { VistaVacante } from "@/components/vacantes/vista-vacante";
+import { BotonFavorito } from "@/components/vacantes/boton-favorito";
 import { IconoWhatsapp } from "@/components/sitio/iconos-redes";
 import { contactoReclutamiento } from "@/config/equipo";
 import { empresa } from "@/content/sitio";
@@ -86,7 +87,7 @@ export default async function DetalleVacante({ params }: Props) {
   };
   const msjWhatsapp = `Hola, me interesa la vacante "${v.titulo}" (${url}).`;
 
-  const publicada = new Date(v.publicada_at ?? Date.now());
+  const publicada = new Date(v.publicada_at ?? v.updated_at!);
   const vence = v.vence_at ? new Date(`${v.vence_at}T23:59:59-06:00`) : new Date(publicada.getTime() + 60 * 86400000);
   const jsonLd = {
     "@context": "https://schema.org",
@@ -156,7 +157,10 @@ export default async function DetalleVacante({ params }: Props) {
             </section>
           )}
           <Lista titulo="Prestaciones" texto={v.prestaciones} />
-          <Compartir url={url} titulo={v.titulo!} />
+          <div className="flex flex-wrap items-center gap-4">
+            <BotonFavorito vacanteId={v.id!} />
+            <Compartir url={url} titulo={v.titulo!} />
+          </div>
         </div>
 
         <aside className="space-y-5 lg:sticky lg:top-28 lg:self-start">

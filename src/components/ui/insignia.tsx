@@ -1,9 +1,10 @@
 import { cn } from "@/lib/cn";
 
-type Tono = "navy" | "cian" | "gris" | "exito" | "error" | "contorno" | "plata";
+type Tono = "navy" | "cian" | "azul" | "gris" | "exito" | "error" | "contorno" | "plata";
 const tonos: Record<Tono, string> = {
   navy: "bg-navy text-white",
   cian: "bg-cian-50 text-navy ring-1 ring-cian/40",
+  azul: "bg-azul/10 text-navy ring-1 ring-azul/40",
   gris: "bg-gris-100 text-gris-700",
   exito: "bg-[#e7f5ef] text-exito",
   error: "bg-[#fdecea] text-error",
