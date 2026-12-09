@@ -27,6 +27,7 @@ export async function ingresar(_: EstadoFormulario, fd: FormData): Promise<Estad
     }
     return { mensaje: "Correo o contraseña incorrectos.", valores };
   }
+  await sb.rpc("registrar_actividad");
   redirect(rutaSegura(fd.get("siguiente")));
 }
 

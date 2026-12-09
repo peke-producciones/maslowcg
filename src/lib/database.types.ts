@@ -113,14 +113,14 @@ isOneToOne: false
                   ]
                 },"candidatos": {
                   Row: {
-                    "busca": (Database["public"]['Enums']["tipo_vacante"])[],"carrera": string | null,"ciudad": string | null,"consentimiento_at": string | null,"consentimiento_version": string | null,"created_at": string,"cv_actualizado_at": string | null,"cv_nombre": string | null,"cv_path": string | null,"estado": string | null,"fecha_nacimiento": string | null,"foto_path": string | null,"habilidades": (string)[],"id": string,"idiomas": NonNullable<Json>,"linkedin_url": string | null,"modalidades": (Database["public"]['Enums']["modalidad"])[],"nivel_estudios": string | null,"presentacion": string | null,"semestre": number | null,"ultima_actividad_at": string,"universidad": string | null,"updated_at": string
+                    "aviso_retencion_at": string | null,"busca": (Database["public"]['Enums']["tipo_vacante"])[],"carrera": string | null,"ciudad": string | null,"consentimiento_at": string | null,"consentimiento_version": string | null,"created_at": string,"cv_actualizado_at": string | null,"cv_nombre": string | null,"cv_path": string | null,"estado": string | null,"fecha_nacimiento": string | null,"foto_path": string | null,"habilidades": (string)[],"id": string,"idiomas": NonNullable<Json>,"linkedin_url": string | null,"modalidades": (Database["public"]['Enums']["modalidad"])[],"nivel_estudios": string | null,"presentacion": string | null,"semestre": number | null,"ultima_actividad_at": string,"universidad": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "busca"?: (Database["public"]['Enums']["tipo_vacante"])[],"carrera"?: string | null,"ciudad"?: string | null,"consentimiento_at"?: string | null,"consentimiento_version"?: string | null,"created_at"?: string,"cv_actualizado_at"?: string | null,"cv_nombre"?: string | null,"cv_path"?: string | null,"estado"?: string | null,"fecha_nacimiento"?: string | null,"foto_path"?: string | null,"habilidades"?: (string)[],"id": string,"idiomas"?: NonNullable<Json>,"linkedin_url"?: string | null,"modalidades"?: (Database["public"]['Enums']["modalidad"])[],"nivel_estudios"?: string | null,"presentacion"?: string | null,"semestre"?: number | null,"ultima_actividad_at"?: string,"universidad"?: string | null,"updated_at"?: string
+                    "aviso_retencion_at"?: string | null,"busca"?: (Database["public"]['Enums']["tipo_vacante"])[],"carrera"?: string | null,"ciudad"?: string | null,"consentimiento_at"?: string | null,"consentimiento_version"?: string | null,"created_at"?: string,"cv_actualizado_at"?: string | null,"cv_nombre"?: string | null,"cv_path"?: string | null,"estado"?: string | null,"fecha_nacimiento"?: string | null,"foto_path"?: string | null,"habilidades"?: (string)[],"id": string,"idiomas"?: NonNullable<Json>,"linkedin_url"?: string | null,"modalidades"?: (Database["public"]['Enums']["modalidad"])[],"nivel_estudios"?: string | null,"presentacion"?: string | null,"semestre"?: number | null,"ultima_actividad_at"?: string,"universidad"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "busca"?: (Database["public"]['Enums']["tipo_vacante"])[],"carrera"?: string | null,"ciudad"?: string | null,"consentimiento_at"?: string | null,"consentimiento_version"?: string | null,"created_at"?: string,"cv_actualizado_at"?: string | null,"cv_nombre"?: string | null,"cv_path"?: string | null,"estado"?: string | null,"fecha_nacimiento"?: string | null,"foto_path"?: string | null,"habilidades"?: (string)[],"id"?: string,"idiomas"?: NonNullable<Json>,"linkedin_url"?: string | null,"modalidades"?: (Database["public"]['Enums']["modalidad"])[],"nivel_estudios"?: string | null,"presentacion"?: string | null,"semestre"?: number | null,"ultima_actividad_at"?: string,"universidad"?: string | null,"updated_at"?: string
+                    "aviso_retencion_at"?: string | null,"busca"?: (Database["public"]['Enums']["tipo_vacante"])[],"carrera"?: string | null,"ciudad"?: string | null,"consentimiento_at"?: string | null,"consentimiento_version"?: string | null,"created_at"?: string,"cv_actualizado_at"?: string | null,"cv_nombre"?: string | null,"cv_path"?: string | null,"estado"?: string | null,"fecha_nacimiento"?: string | null,"foto_path"?: string | null,"habilidades"?: (string)[],"id"?: string,"idiomas"?: NonNullable<Json>,"linkedin_url"?: string | null,"modalidades"?: (Database["public"]['Enums']["modalidad"])[],"nivel_estudios"?: string | null,"presentacion"?: string | null,"semestre"?: number | null,"ultima_actividad_at"?: string,"universidad"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -560,6 +560,9 @@ isOneToOne: false
             "admin_cambiar_usuario":
 { Args: { "p_activo"?: boolean,"p_id": string,"p_rol"?: Database["public"]['Enums']["rol_usuario"] }; Returns: undefined
                            },
+"candidato_en_proceso":
+{ Args: { "cid": string }; Returns: boolean
+                           },
 "candidato_relacionado":
 { Args: { "vid": string }; Returns: boolean
                            },
@@ -592,6 +595,9 @@ isOneToOne: false
                            },
 "mi_rol":
 { Args: Record<PropertyKey, never>; Returns: Database["public"]['Enums']["rol_usuario"]
+                           },
+"registrar_actividad":
+{ Args: Record<PropertyKey, never>; Returns: undefined
                            },
 "resolver_vacante":
 { Args: { "p_legacy"?: number,"p_slug"?: string }; Returns: {

@@ -13,6 +13,7 @@ export async function GET(req: NextRequest) {
   const code = sp.get("code");
   if (code) {
     const { error } = await sb.auth.exchangeCodeForSession(code);
+    if (!error) await sb.rpc("registrar_actividad");
     return ir(error ? "/cuenta/ingresar?error=enlace" : siguiente);
   }
   const tokenHash = sp.get("token_hash");

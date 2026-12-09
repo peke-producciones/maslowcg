@@ -6,7 +6,7 @@ import { z } from "zod";
 import { nivelesEstudio } from "@/content/catalogos";
 import { erroresDe, telefonoOpcional, texto, textoOpcional, type EstadoFormulario } from "@/lib/formularios";
 import { obtenerSesion } from "@/lib/sesion";
-import { crearClienteAdmin } from "@/lib/supabase/admin";
+import { borrarCuentaCandidato } from "@/lib/cuentas";
 import { guardarArchivoCv } from "@/lib/cv";
 
 const TIPOS = ["practicas", "servicio_social", "empleo"] as const;
@@ -148,14 +148,9 @@ export async function eliminarCuenta(_: EstadoFormulario, fd: FormData): Promise
   if (String(fd.get("confirmacion") ?? "").trim().toUpperCase() !== "ELIMINAR") {
     return { errores: { confirmacion: "Escriba ELIMINAR para confirmar." } };
   }
-  const admin = crearClienteAdmin();
-  for (const bucket of ["cvs", "fotos"]) {
-    const { data } = await admin.storage.from(bucket).list(s.id, { limit: 1000 });
-    if (data?.length) await admin.storage.from(bucket).remove(data.map((f) => `${s.id}/${f.name}`));
-  }
-  const { error } = await admin.auth.admin.deleteUser(s.id);
-  if (error) {
-    console.error("[eliminar-cuenta]", error.message);
+  const r = await borrarCuentaCandidato(s.id);
+  if (!r.ok) {
+    console.error("[eliminar-cuenta]", r.error);
     return { mensaje: "No pudimos eliminar su cuenta. Escríbanos a privacidad@maslowcg.com y lo haremos por usted." };
   }
   await s.sb.auth.signOut({ scope: "local" });

@@ -1,10 +1,14 @@
 import "server-only";
-import { revalidatePath, updateTag } from "next/cache";
+import { revalidatePath, revalidateTag, updateTag } from "next/cache";
 
-/** Tras cambiar una vacante: refresca listados, detalle, inicio y sitemap del sitio público. */
-export function refrescarVacantesPublicas(slug?: string | null) {
-  updateTag("vacantes");
-  if (slug) updateTag(`vacante:${slug}`);
+/**
+ * Tras cambiar una vacante: refresca listados, detalle, inicio y sitemap del sitio público.
+ * `updateTag` solo existe en Server Actions; en rutas (cron) se usa revalidateTag sin contenido viejo.
+ */
+export function refrescarVacantesPublicas(slug?: string | null, contexto: "accion" | "ruta" = "accion") {
+  const invalidar = (tag: string) => (contexto === "accion" ? updateTag(tag) : revalidateTag(tag, { expire: 0 }));
+  invalidar("vacantes");
+  if (slug) invalidar(`vacante:${slug}`);
   revalidatePath("/");
   revalidatePath("/vacantes");
   if (slug) revalidatePath(`/vacantes/${slug}`);

@@ -32,7 +32,7 @@ export const periodos = [
 
 export const etiquetaFuente: Record<string, string> = {
   directo: "Directo o desconocido", linkedin: "LinkedIn", instagram: "Instagram", facebook: "Facebook",
-  whatsapp: "WhatsApp", tiktok: "TikTok", google: "Google", otro: "Otros sitios",
+  whatsapp: "WhatsApp", tiktok: "TikTok", google: "Google", correo: "Correo (alertas)", otro: "Otros sitios",
 };
 
 /** Fecha de hoy en Monterrey como YYYY-MM-DD. */

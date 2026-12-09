@@ -13,7 +13,7 @@ const nombres: Record<string, string> = {
   vacantes: "Vacante", vacantes_privado: "Datos internos", postulaciones: "Postulación", perfiles: "Usuario",
   articulos: "Artículo", contenido_sitio: "Texto del sitio", candidatos: "Candidatos",
 };
-const acciones: Record<string, string> = { insert: "creó", update: "modificó", delete: "eliminó", ver_cv: "abrió el CV", exportar: "exportó", invitar: "invitó a" };
+const acciones: Record<string, string> = { insert: "creó", update: "modificó", delete: "eliminó", ver_cv: "abrió el CV", exportar: "exportó", invitar: "invitó a", retencion: "eliminó por inactividad" };
 
 function describirAccion(accion: string, entidad: string) {
   const [tipo, valor] = accion.split(":");

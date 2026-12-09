@@ -1,4 +1,4 @@
-/** Normaliza la fuente de tráfico a: instagram, facebook, linkedin, whatsapp, tiktok, google, otro, directo. */
+/** Normaliza la fuente de tráfico a: instagram, facebook, linkedin, whatsapp, tiktok, google, correo, otro, directo. */
 export function normalizarFuente(utmSource?: string | null, referente?: string | null): string {
   const s = (utmSource ?? "").toLowerCase();
   const r = (referente ?? "").toLowerCase();
@@ -9,6 +9,7 @@ export function normalizarFuente(utmSource?: string | null, referente?: string |
     ["whatsapp", /whatsapp|^wa$|wa\.me/],
     ["tiktok", /tiktok/],
     ["google", /google/],
+    ["correo", /^alerta|email|correo|newsletter|mailchimp/],
   ];
   for (const [nombre, re] of casos) if (re.test(s)) return nombre;
   if (s) return "otro";
