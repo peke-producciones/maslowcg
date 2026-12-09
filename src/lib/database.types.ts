@@ -557,7 +557,13 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "consumir_rate_limit":
+            "admin_cambiar_usuario":
+{ Args: { "p_activo"?: boolean,"p_id": string,"p_rol"?: Database["public"]['Enums']["rol_usuario"] }; Returns: undefined
+                           },
+"candidato_relacionado":
+{ Args: { "vid": string }; Returns: boolean
+                           },
+"consumir_rate_limit":
 { Args: { "p_clave": string,"p_maximo": number,"p_ventana_segundos": number }; Returns: boolean
                            },
 "es_admin":
@@ -585,6 +591,9 @@ isOneToOne: false
 { Args: { "p_legacy"?: number,"p_slug"?: string }; Returns: {
               "area_id": number,"ciudad": string,"estatus": Database["public"]['Enums']["estatus_vacante"],"slug": string,"titulo": string
             }[]
+                           },
+"vacante_publicada":
+{ Args: { "vid": string }; Returns: boolean
                            }
           }
           Enums: {

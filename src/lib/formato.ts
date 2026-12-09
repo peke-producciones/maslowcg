@@ -2,8 +2,8 @@ import type { Database } from "@/lib/database.types";
 
 type Tipo = Database["public"]["Enums"]["tipo_vacante"];
 type Modalidad = Database["public"]["Enums"]["modalidad"];
-type Etapa = Database["public"]["Enums"]["etapa_postulacion"];
-type Estatus = Database["public"]["Enums"]["estatus_vacante"];
+export type Etapa = Database["public"]["Enums"]["etapa_postulacion"];
+export type Estatus = Database["public"]["Enums"]["estatus_vacante"];
 
 export const etiquetaTipo: Record<Tipo, string> = {
   practicas: "Prácticas",
@@ -103,4 +103,9 @@ export function lineas(texto: string | null | undefined) {
     .split("\n")
     .map((l) => l.replace(/^\s*[-•*]\s*/, "").trim())
     .filter(Boolean);
+}
+
+/** Fecha ISO de hace `dias` días (para filtros en consultas del servidor). */
+export function haceDias(dias: number) {
+  return new Date(Date.now() - dias * 86400000).toISOString();
 }
