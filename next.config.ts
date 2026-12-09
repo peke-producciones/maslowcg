@@ -1,0 +1,79 @@
+import type { NextConfig } from "next";
+
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321";
+const supabaseHost = new URL(supabaseUrl);
+
+const nextConfig: NextConfig = {
+  // Modelo de caché clásico (ISR + render dinámico donde hay sesión).
+  // Ver docs/propuesta.md, sección 2.
+  cacheComponents: false,
+  poweredByHeader: false,
+  turbopack: {
+    rules: {
+      "*.css": {
+        loaders: ["@tailwindcss/turbopack"],
+        as: "*.css",
+      },
+    },
+  },
+  images: {
+    formats: ["image/avif", "image/webp"],
+    remotePatterns: [
+      {
+        protocol: supabaseHost.protocol.replace(":", "") as "http" | "https",
+        hostname: supabaseHost.hostname,
+        port: supabaseHost.port,
+        pathname: "/storage/v1/object/public/**",
+      },
+    ],
+    // Supabase local corre en 127.0.0.1; solo se permite fuera de producción.
+    dangerouslyAllowLocalIP: process.env.NODE_ENV !== "production",
+  },
+  experimental: {
+    serverActions: {
+      // CV de hasta 5 MB + campos del formulario.
+      bodySizeLimit: "6mb",
+    },
+  },
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+          { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
+        ],
+      },
+      {
+        source: "/(portal|candidato)/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
+    ];
+  },
+  async redirects() {
+    // URLs del WordPress anterior → sitio nuevo (301).
+    // Las del portal de vacantes viejo se resuelven en src/app/jobfinderportal-master.
+    return [
+      { source: "/administracion-de-practicantes", destination: "/servicios/administracion-de-practicantes", permanent: true },
+      { source: "/capacitacion", destination: "/servicios/capacitacion", permanent: true },
+      { source: "/coaching", destination: "/servicios/coaching", permanent: true },
+      { source: "/diseno-de-procesos", destination: "/blog/diseno-de-procesos", permanent: true },
+      { source: "/organizacion-exitosa", destination: "/blog/organizacion-exitosa", permanent: true },
+      { source: "/todo-proceso-de-cambio", destination: "/blog/todo-proceso-de-cambio", permanent: true },
+      { source: "/category/:path*", destination: "/blog", permanent: true },
+      { source: "/author/:path*", destination: "/blog", permanent: true },
+      { source: "/feed", destination: "/blog", permanent: true },
+      { source: "/portfolio/:path*", destination: "/", permanent: true },
+      { source: "/maintenance-page", destination: "/", permanent: true },
+      { source: "/search-results-page", destination: "/vacantes", permanent: true },
+      { source: "/wp-admin/:path*", destination: "/portal", permanent: true },
+      { source: "/wp-login.php", destination: "/portal", permanent: true },
+      { source: "/wp-content/uploads/:path*", destination: "/", permanent: true },
+    ];
+  },
+};
+
+export default nextConfig;
