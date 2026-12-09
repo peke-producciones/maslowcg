@@ -1,26 +1,96 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* =====================================================================
+   Sistema de diseño — Maslow Consulting Group
+   Paleta SOLO azul, blanco, plateado, gris y negro. Sin amarillos.
+   ===================================================================== */
+@theme {
+  --font-sans: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+
+  /* Marca */
+  --color-noche: #001938;
+  --color-navy: #002857;
+  --color-navy-700: #0b3a72;
+  --color-navy-600: #164a8c;
+  --color-azul: #1b93fc;      /* fondos, íconos, texto grande (≥ 24 px) */
+  --color-azul-700: #0a6fd1;  /* texto azul sobre blanco (AA) */
+  --color-cian: #1cbbf9;      /* acentos y texto sobre navy */
+  --color-cian-50: #e8f7fe;
+  --color-plata: #c0c7d1;
+  --color-plata-100: #eef1f5;
+
+  /* Neutros (gris) */
+  --color-gris-50: #f6f8fa;
+  --color-gris-100: #eceff3;
+  --color-gris-200: #dde2e8;
+  --color-gris-300: #c3cad3;
+  --color-gris-400: #98a2b0;
+  --color-gris-500: #5f6979;  /* texto secundario: 5.4:1 sobre blanco, 5.1:1 sobre gris-50 */
+  --color-gris-600: #4f5866;
+  --color-gris-700: #384050;
+  --color-gris-800: #252b36;
+  --color-negro: #0b0f14;
+
+  /* Estados (en tonos de la paleta) */
+  --color-exito: #0f7a5a;
+  --color-error: #b42318;
+
+  --radius-xl: 0.875rem;
+  --radius-2xl: 1.25rem;
+  --shadow-tarjeta: 0 1px 2px rgb(0 25 56 / 0.06), 0 4px 16px rgb(0 25 56 / 0.06);
+  --shadow-elevada: 0 10px 30px rgb(0 25 56 / 0.12);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
   }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+  body {
+    @apply bg-white text-gris-800 antialiased;
+    font-feature-settings: "kern";
+  }
+  h1, h2, h3, h4 {
+    @apply text-navy font-bold tracking-tight;
+    text-wrap: balance;
+  }
+  p { text-wrap: pretty; }
+  a { @apply text-navy-600 underline-offset-4; }
+  ::selection { @apply bg-cian/30 text-noche; }
+
+  /* Foco visible y consistente (WCAG 2.4.7) */
+  :focus-visible {
+    outline: 3px solid var(--color-azul);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  .sobre-oscuro :focus-visible { outline-color: var(--color-cian); }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  .contenedor { @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8; }
+  .eyebrow { @apply text-xs font-semibold uppercase tracking-[0.18em] text-azul-700; }
+  .sobre-oscuro .eyebrow { @apply text-cian; }
+
+  /* Texto enriquecido (blog, descripciones de vacante) */
+  .prosa { @apply text-[1.0625rem] leading-relaxed text-gris-700; }
+  .prosa > * + * { @apply mt-4; }
+  .prosa h2 { @apply mt-10 text-2xl; }
+  .prosa h3 { @apply mt-8 text-xl; }
+  .prosa ul { @apply list-disc space-y-2 pl-6 marker:text-azul; }
+  .prosa ol { @apply list-decimal space-y-2 pl-6 marker:text-navy marker:font-semibold; }
+  .prosa blockquote { @apply border-l-4 border-cian bg-cian-50 px-5 py-4 italic text-navy; }
+  .prosa a { @apply underline; }
+  .prosa strong { @apply text-navy; }
 }
+
+/* Enlace "saltar al contenido" */
+.saltar {
+  position: absolute; left: 1rem; top: -100px; z-index: 100;
+  background: var(--color-navy); color: white; padding: 0.75rem 1rem; border-radius: 0.5rem;
+}
+.saltar:focus { top: 1rem; }
