@@ -55,9 +55,10 @@ async function main() {
   const georgina = perfiles!.find((p) => p.correo === "georgina.flores@maslowcg.com")!;
   const javier = perfiles!.find((p) => p.correo === "javier@ejemplo.test")!;
 
-  const { data: vacs } = await admin.from("vacantes").select("id, reclutador_id, titulo").eq("estatus", "publicada");
-  const vacLiz = vacs!.find((v) => v.reclutador_id === lizbeth.id)!;
-  const vacGeo = vacs!.find((v) => v.reclutador_id === georgina.id)!;
+  // Todas las vacantes (para verificar a quién pertenece cada fila); las de prueba se toman de las publicadas.
+  const { data: vacs } = await admin.from("vacantes").select("id, reclutador_id, titulo, estatus");
+  const vacLiz = vacs!.find((v) => v.reclutador_id === lizbeth.id && v.estatus === "publicada")!;
+  const vacGeo = vacs!.find((v) => v.reclutador_id === georgina.id && v.estatus === "publicada")!;
 
   // Vacante en borrador (no debe ser visible al público)
   const { data: borrador } = await admin.from("vacantes").insert({
@@ -136,11 +137,11 @@ async function main() {
     const liz = await sesion("lizbeth@maslowcg.com");
     const { data: postLiz } = await liz.from("postulaciones").select("id, vacante_id");
     ok(postLiz && postLiz.length >= 1 && postLiz.every((p) => vacs!.find((v) => v.id === p.vacante_id)?.reclutador_id === lizbeth.id), "solo ve postulaciones de sus vacantes");
-    const { data: etapaLiz } = await liz.from("postulaciones").update({ etapa: "en_revision" }).eq("vacante_id", vacLiz.id).select();
+    const { data: etapaLiz } = await liz.from("postulaciones").update({ etapa: "en_revision" }).eq("vacante_id", vacLiz.id).eq("candidato_id", idA).select();
     ok((etapaLiz ?? []).length === 1, "mueve de etapa a candidatos de su vacante");
     const { data: hist } = await admin.from("historial_etapas").select("de, a").eq("postulacion_id", postA![0].id).order("id");
     ok(hist?.length === 2 && hist[1].a === "en_revision", "el cambio de etapa queda en el historial");
-    const { data: etapaGeo } = await liz.from("postulaciones").update({ etapa: "descartado" }).eq("vacante_id", vacGeo.id).select();
+    const { data: etapaGeo } = await liz.from("postulaciones").update({ etapa: "descartado" }).eq("vacante_id", vacGeo.id).eq("candidato_id", idB).select();
     ok((etapaGeo ?? []).length === 0, "no mueve candidatos de vacantes de otra reclutadora");
     const { data: privLiz } = await liz.from("vacantes_privado").select("vacante_id");
     ok(privLiz && privLiz.length > 0 && privLiz.every((p) => vacs!.find((v) => v.id === p.vacante_id)?.reclutador_id === lizbeth.id || p.vacante_id === borrador!.id), "ve datos internos solo de sus vacantes");

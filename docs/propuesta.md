@@ -150,7 +150,7 @@ areas · plantillas_correo · correos · contactos · articulos · contenido_sit
 |---|---|---|
 | `perfiles` | `id`, `rol`, `nombre`, `apellidos`, `correo`, `telefono`, `whatsapp`, `puesto`, `activo` | Se crea sola al registrarse (rol candidato). Solo un admin cambia roles. |
 | `candidatos` | `carrera`, `nivel_estudios`, `semestre`, `universidad`, `idiomas` (lista), `habilidades`, `busca` (prácticas/servicio social/empleo), `modalidades`, `ciudad`, `estado`, `linkedin`, `foto_path`, `cv_path`, `cv_actualizado_at`, `consentimiento_at`, `consentimiento_version`, `ultima_actividad_at` | `ultima_actividad_at` alimenta la retención de 24 meses. |
-| `areas` | `nombre`, `slug`, `orden` | 13 áreas depuradas de las 16 actuales. |
+| `areas` | `nombre`, `slug`, `orden` | 14 áreas depuradas de las 16 actuales. |
 | `vacantes` | `slug`, `titulo`, `area_id`, `tipo`, `modalidad`, `ciudad`, `estado`, `horario`, `apoyo_min`, `apoyo_max`, `apoyo_a_convenir`, `descripcion_empresa` (genérica), `resumen`, `actividades`, `requisitos`, `prestaciones`, `reclutador_id`, `estatus`, `publicada_at`, `cerrada_at`, `vence_at`, `legacy_id` | **Nunca** contiene el nombre del cliente. `legacy_id` = id del portal viejo para la redirección 301. |
 | `vacantes_privado` | `empresa_cliente`, `contacto_nombre`, `contacto_correo`, `contacto_telefono`, `notas`, `fecha_objetivo` | Tabla aparte: RLS impide cualquier lectura pública. |
 | `postulaciones` | `vacante_id`, `candidato_id`, `etapa`, `mensaje`, `cv_path` (copia al postular), `fuente`/`utm_*`, `consentimiento_at` | Única por candidato y vacante. |
@@ -332,7 +332,7 @@ Cuando el sitio nuevo esté en producción se podría cancelar el hospedaje de B
 
 | # | Cuenta | Dónde | Qué me pasa / dónde se pega |
 |---|---|---|---|
-| 1 | **Supabase** | supabase.com → New project (región *East US*), plan Pro | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY` (Project Settings → API) |
+| 1 | **Supabase** | supabase.com → New project (región *East US*), plan Pro | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (*Publishable key*, `sb_publishable_…`) y `SUPABASE_SECRET_KEY` (*Secret key*, `sb_secret_…`) (Project Settings → API Keys) |
 | 2 | **Vercel** | vercel.com → Import Git Repository → `peke-producciones/maslowcg`, plan Pro | Pegar **todas** las variables en Settings → Environment Variables |
 | 3 | **Resend** | resend.com → Domains → `maslowcg.com` (agregar los registros DNS que indique) | `RESEND_API_KEY` y `CORREO_REMITENTE` (p. ej. `Maslow <vacantes@maslowcg.com>`). También se configura como SMTP en Supabase → Auth → SMTP |
 | 4 | **Cloudflare Turnstile** | dash.cloudflare.com → Turnstile → Add site (no requiere mover el DNS) | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` |
@@ -356,7 +356,7 @@ Las llaves van **solo** en `.env.local` (en su computadora, ignorado por Git) y 
 | P7 | Cifras, dirección, teléfono, TopBecarios | Se usan los datos actuales del sitio. |
 | P8 | Federico de las Casas / sección de equipo | Artículos migrados con su autoría; sin sección de equipo. |
 | P9 | Razón social, RFC, domicilio fiscal, correo ARCO, revisión legal | Aviso y términos redactados con esos campos marcados **[PENDIENTE]**. |
-| P10 | Correos de Javier y Daniel | `config/equipo.ts` con `correo: null`. |
+| P10 | Correos de Javier y Daniel | `src/config/equipo.ts` los toma de `EQUIPO_CORREO_JAVIER` / `EQUIPO_CORREO_DANIEL`; mientras no existan, el script los omite. |
 | P11 | ¿Javier aprueba vacantes? ¿Tope de 20? ¿Apoyo obligatorio? | Estatus "En aprobación" disponible pero desactivado; tope configurable (20); apoyo opcional con "A convenir". |
 | P12 | URLs de los QR impresos | Se redirigen **todas** las URLs viejas del portal. |
 | P13 | Presupuesto | Plan de la sección 9. |
