@@ -7,6 +7,9 @@ import { refrescarVacantesPublicas } from "@/lib/portal";
 import { crearClienteAdmin } from "@/lib/supabase/admin";
 
 type Admin = ReturnType<typeof crearClienteAdmin>;
+/** Hora límite de la corrida: el hospedaje gratuito corta las funciones a los ~10 s; lo pendiente sigue en la siguiente hora. */
+export type Limite = number;
+const sinTiempo = (limite?: Limite) => limite !== undefined && Date.now() > limite;
 const DIA = 86400000;
 const iso = (msAtras: number) => new Date(Date.now() - msAtras).toISOString();
 const sinAcentos = (t: string) => t.normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -21,7 +24,7 @@ export async function cerrarVencidas(sb: Admin) {
 }
 
 /** 2. Alertas de vacantes: diarias o semanales, solo con vacantes nuevas desde el último envío. */
-export async function enviarAlertas(sb: Admin, limite = 300) {
+export async function enviarAlertas(sb: Admin, hasta?: Limite, limite = 40) {
   const { data: alertas } = await sb.from("alertas")
     .select("id, nombre, texto, areas, ciudades, tipos, modalidades, frecuencia, ultima_enviada_at, created_at, candidato_id, perfiles:candidatos!inner(perfiles!inner(nombre, correo, activo))")
     .eq("activa", true)
@@ -30,6 +33,7 @@ export async function enviarAlertas(sb: Admin, limite = 300) {
     .limit(limite);
   let enviadas = 0;
   for (const a of alertas ?? []) {
+    if (sinTiempo(hasta)) break;
     const persona = a.perfiles?.perfiles;
     if (!persona?.correo || !persona.activo) continue;
     const desde = a.ultima_enviada_at ?? a.created_at;
@@ -69,7 +73,7 @@ export async function enviarAlertas(sb: Admin, limite = 300) {
  * 3. Retención (aviso de privacidad, sección 6): tras N meses sin actividad se avisa por correo;
  * si en 30 días no inicia sesión, se elimina la cuenta con su CV. No aplica si tiene un proceso abierto.
  */
-export async function aplicarRetencion(sb: Admin, limite = 100) {
+export async function aplicarRetencion(sb: Admin, hasta?: Limite, limite = 20) {
   const { data: aj } = await sb.from("ajustes").select("valor").eq("clave", "retencion_meses").maybeSingle();
   const meses = Math.max(6, Math.min(60, Number(aj?.valor) || 24));
   const corte = new Date(); corte.setMonth(corte.getMonth() - meses);
@@ -80,6 +84,7 @@ export async function aplicarRetencion(sb: Admin, limite = 100) {
     .eq("perfiles.rol", "candidato").is("aviso_retencion_at", null)
     .lt("ultima_actividad_at", corte.toISOString()).limit(limite);
   for (const c of inactivos ?? []) {
+    if (sinTiempo(hasta)) break;
     const { data: enProceso } = await sb.rpc("candidato_en_proceso", { cid: c.id });
     if (enProceso || !c.perfiles.correo) continue;
     await enviarCorreo({
@@ -100,6 +105,7 @@ export async function aplicarRetencion(sb: Admin, limite = 100) {
   const { data: vencidos } = await sb.from("candidatos").select("id, ultima_actividad_at, aviso_retencion_at")
     .lt("aviso_retencion_at", iso(30 * DIA)).limit(limite);
   for (const c of vencidos ?? []) {
+    if (sinTiempo(hasta)) break;
     if (c.ultima_actividad_at > c.aviso_retencion_at!) { // volvió a tener actividad (p. ej. se postuló)
       await sb.from("candidatos").update({ aviso_retencion_at: null }).eq("id", c.id);
       continue;
@@ -116,9 +122,11 @@ export async function aplicarRetencion(sb: Admin, limite = 100) {
   return { avisados, eliminados };
 }
 
-/** 4. Limpieza: ventanas de límite de uso y bitácora de correos de más de 18 meses. */
+/** 4. Limpieza: límites de uso, correos de más de 18 meses y CVs subidos que nunca se usaron. */
 export async function limpiar(sb: Admin) {
   await sb.from("rate_limits").delete().lt("ventana", iso(DIA));
   await sb.from("correos").delete().lt("created_at", iso(548 * DIA));
-  return "ok";
+  const { data: huerfanos } = await sb.rpc("cvs_huerfanos", { p_limite: 200 });
+  if (huerfanos?.length) await sb.storage.from("cvs").remove(huerfanos);
+  return { cvs_borrados: huerfanos?.length ?? 0 };
 }

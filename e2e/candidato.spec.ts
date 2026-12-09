@@ -22,13 +22,13 @@ test("registro con código, postulación con CV, guardadas, alerta, exportar y e
   await page.waitForURL((u) => u.pathname.endsWith("/postular"));
   await revisarAccesibilidad(page);
 
-  // Un archivo que no es PDF se rechaza.
+  // Un archivo que no es PDF se rechaza en el navegador, antes de subirse.
   await page.setInputFiles("input[type=file]", "e2e/fixtures/no-es-pdf.pdf");
-  await page.getByLabel("Teléfono celular").fill("8112345678");
-  await page.getByLabel(/Autorizo a Maslow/).check();
-  await page.getByRole("button", { name: "Enviar postulación" }).click();
   await expect(page.getByText("no es un PDF válido")).toBeVisible();
+  // El CV válido se sube directo al almacenamiento privado.
   await page.setInputFiles("input[type=file]", "e2e/fixtures/cv-prueba.pdf");
+  await expect(page.getByText("Listo para enviar")).toBeVisible();
+  await page.getByLabel("Teléfono celular").fill("8112345678");
   await page.getByLabel(/Autorizo a Maslow/).check();
   await page.getByRole("button", { name: "Enviar postulación" }).click();
   await expect(page.getByText("Su postulación se envió correctamente")).toBeVisible();

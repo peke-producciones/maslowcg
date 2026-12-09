@@ -215,7 +215,9 @@ async function main() {
     let id = existente?.id;
     if (existente) {
       // No se pisa el estatus si el equipo ya la trabajó en el portal nuevo.
-      const { estatus: _e, publicada_at: _p, ...cambios } = datos;
+      const cambios: Partial<typeof datos> = { ...datos };
+      delete cambios.estatus;
+      delete cambios.publicada_at;
       const { error } = await sb.from("vacantes").update(existente.estatus === "borrador" || existente.estatus === "cerrada" ? datos : cambios).eq("id", existente.id);
       if (error) throw new Error(`${legacy}: ${error.message}`);
       resumen.actualizadas++;

@@ -1,0 +1,17 @@
+# Netlify (plan gratuito). Next.js se detecta solo con el adaptador oficial.
+# - Rama de PRODUCCIÓN: main → maslowcg.com (cada publicación gasta 15 créditos de 300/mes).
+# - Cualquier otra rama: "branch deploy" gratuito con su propia URL de previsualización.
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+  NEXT_TELEMETRY_DISABLED = "1"
+
+[functions]
+  directory = "netlify/functions"
+
+# Adaptador oficial de Next.js (versión fijada en package.json).
+[[plugins]]
+  package = "@netlify/plugin-nextjs"

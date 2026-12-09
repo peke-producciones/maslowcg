@@ -4,7 +4,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { CircleCheck, FileText } from "lucide-react";
 import { postular } from "@/app/(sitio)/vacantes/[slug]/postular/acciones";
-import { SelectorCv } from "@/components/candidato/formulario-cv";
+import { SelectorCv, type EstadoCv } from "@/components/candidato/formulario-cv";
 import { Aviso } from "@/components/ui/aviso";
 import { Boton, BotonEnlace } from "@/components/ui/boton";
 import { AreaTexto, Campo, Casilla } from "@/components/ui/campo";
@@ -20,7 +20,8 @@ type Props = {
 export function FormularioPostulacion({ vacante, cv, pideTelefono }: Props) {
   const [estado, accion, enviando] = useActionState<EstadoFormulario, FormData>(postular, {});
   const [cambiarCv, setCambiarCv] = useState(!cv);
-  const [errCv, setErrCv] = useState<string | null>(null);
+  const [estadoCv, setEstadoCv] = useState<EstadoCv>({ subiendo: false, error: null, listo: false });
+  const errCv = estadoCv.error;
   const enviado = useRef(false);
   // React limpia el formulario después de cada envío: se reinicia el selector para no mostrar un archivo que ya no está.
   const [intento, setIntento] = useState(0);
@@ -28,7 +29,7 @@ export function FormularioPostulacion({ vacante, cv, pideTelefono }: Props) {
   if (estadoPrevio !== estado) {
     setEstadoPrevio(estado);
     setIntento((n) => n + 1);
-    setErrCv(null);
+    setEstadoCv({ subiendo: false, error: null, listo: false });
   }
   const e = estado.errores ?? {};
   const v = estado.valores ?? {};
@@ -69,7 +70,7 @@ export function FormularioPostulacion({ vacante, cv, pideTelefono }: Props) {
             <button type="button" onClick={() => setCambiarCv(true)} className="text-sm font-semibold text-azul-700 underline underline-offset-2">Usar otro archivo</button>
           </div>
         ) : (
-          <SelectorCv key={intento} requerido={!cv} onError={setErrCv} />
+          <SelectorCv key={intento} requerido={!cv} onCambio={setEstadoCv} />
         )}
         {(errCv ?? e.cv) && <Aviso tipo="error">{errCv ?? e.cv}</Aviso>}
       </div>
@@ -84,7 +85,7 @@ export function FormularioPostulacion({ vacante, cv, pideTelefono }: Props) {
       <Casilla name="consentimiento" required defaultChecked={v.consentimiento === "on"} error={e.consentimiento}
         etiqueta={<>Autorizo a Maslow a compartir mi perfil y CV con la empresa que ofrece esta vacante para evaluar mi candidatura, conforme al <Link href="/aviso-de-privacidad" target="_blank">aviso de privacidad</Link>.</>} />
 
-      <Boton type="submit" tamano="lg" className="w-full sm:w-auto" disabled={enviando || Boolean(errCv)}>{enviando ? "Enviando…" : "Enviar postulación"}</Boton>
+      <Boton type="submit" tamano="lg" className="w-full sm:w-auto" disabled={enviando || estadoCv.subiendo || Boolean(errCv)}>{enviando ? "Enviando…" : estadoCv.subiendo ? "Subiendo su CV…" : "Enviar postulación"}</Boton>
     </form>
   );
 }

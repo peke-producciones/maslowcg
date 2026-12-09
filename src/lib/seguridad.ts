@@ -2,10 +2,13 @@ import "server-only";
 import { headers } from "next/headers";
 import { crearClienteAdmin } from "@/lib/supabase/admin";
 
-/** IP del visitante (Vercel la entrega en x-forwarded-for / x-real-ip). */
+/**
+ * IP del visitante. Netlify la entrega en x-nf-client-connection-ip (el visitante no puede
+ * falsificarla); x-real-ip / x-forwarded-for quedan como respaldo para otros hospedajes y local.
+ */
 export async function ipCliente() {
   const h = await headers();
-  return h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "0.0.0.0";
+  return h.get("x-nf-client-connection-ip") ?? h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "0.0.0.0";
 }
 
 /**

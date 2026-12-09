@@ -33,7 +33,7 @@ export async function guardarAjustes(_: EstadoFormulario, fd: FormData): Promise
   return { ok: true, mensaje: "Ajustes guardados." };
 }
 
-const MAX_IMG = 5 * 1024 * 1024;
+const MAX_IMG = 3 * 1024 * 1024; // el hospedaje limita cada envío a ~4.5 MB
 
 export async function guardarArticulo(_: EstadoFormulario, fd: FormData): Promise<EstadoFormulario> {
   const s = await requerirAdmin();
@@ -57,7 +57,7 @@ export async function guardarArticulo(_: EstadoFormulario, fd: FormData): Promis
   let imagen_url: string | undefined;
   const img = fd.get("imagen");
   if (img instanceof File && img.size > 0) {
-    if (img.size > MAX_IMG || !["image/jpeg", "image/png", "image/webp"].includes(img.type)) return { errores: { imagen: "Imagen JPG, PNG o WebP de máximo 5 MB." }, valores };
+    if (img.size > MAX_IMG || !["image/jpeg", "image/png", "image/webp"].includes(img.type)) return { errores: { imagen: "Imagen JPG, PNG o WebP de máximo 3 MB." }, valores };
     const ext = img.type.split("/")[1].replace("jpeg", "jpg");
     const ruta = `blog/${slug}-${Date.now()}.${ext}`;
     const { error } = await s.sb.storage.from("publico").upload(ruta, img, { contentType: img.type });

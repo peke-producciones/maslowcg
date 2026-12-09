@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { contactoReclutamiento } from "@/config/equipo";
 import { enviarCorreo, escaparHtml, plantillaCorreo, textoAHtml } from "@/lib/correo";
-import { guardarArchivoCv } from "@/lib/cv";
+import { registrarCvSubido } from "@/lib/cv";
 import { env } from "@/lib/env";
 import { telefonoOpcional, valoresDe, type EstadoFormulario } from "@/lib/formularios";
 import { formatearTelefono } from "@/lib/formato";
@@ -39,10 +39,10 @@ export async function postular(_: EstadoFormulario, fd: FormData): Promise<Estad
   else if (!s.perfil.telefono && !s.perfil.whatsapp) return { errores: { telefono: "Escriba un teléfono de 10 dígitos para que podamos contactarle." }, valores };
 
   // CV: el nuevo archivo (si lo eligió) o el guardado en su perfil.
-  const archivo = fd.get("cv");
+  const subido = fd.get("cv_subido");
   let cvPath: string | null = null;
-  if (archivo instanceof File && archivo.size > 0) {
-    const cv = await guardarArchivoCv(archivo);
+  if (typeof subido === "string" && subido) {
+    const cv = await registrarCvSubido(subido, fd.get("cv_nombre"));
     if (cv.error) return { errores: { cv: cv.error }, valores };
     cvPath = cv.ruta!;
   } else {

@@ -7,7 +7,7 @@ import { nivelesEstudio } from "@/content/catalogos";
 import { erroresDe, telefonoOpcional, texto, textoOpcional, type EstadoFormulario } from "@/lib/formularios";
 import { obtenerSesion } from "@/lib/sesion";
 import { borrarCuentaCandidato } from "@/lib/cuentas";
-import { guardarArchivoCv } from "@/lib/cv";
+import { registrarCvSubido } from "@/lib/cv";
 
 const TIPOS = ["practicas", "servicio_social", "empleo"] as const;
 const MODALIDADES = ["presencial", "hibrido", "remoto"] as const;
@@ -65,7 +65,7 @@ export async function guardarPerfil(_: EstadoFormulario, fd: FormData): Promise<
 }
 
 export async function subirCv(_: EstadoFormulario, fd: FormData): Promise<EstadoFormulario> {
-  const r = await guardarArchivoCv(fd.get("cv"));
+  const r = await registrarCvSubido(fd.get("cv_subido"), fd.get("cv_nombre"));
   if (r.error) return { errores: { cv: r.error } };
   revalidatePath("/candidato", "layout");
   return { ok: true, mensaje: "CV actualizado." };

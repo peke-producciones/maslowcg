@@ -22,7 +22,7 @@ Un solo sitio en `maslowcg.com`, con un solo diseño y un solo inicio de sesión
  Candidato / Empresa (celular o escritorio)
             │ HTTPS
             ▼
- ┌──────────────────────────── Vercel ─────────────────────────────┐
+ ┌─────────────────────────── Netlify ─────────────────────────────┐
  │  Next.js 16 (App Router, TypeScript, Tailwind CSS 4)            │
  │  · Páginas públicas pre-generadas (ISR, se refrescan solas)     │
  │  · Panel de candidato y portal Maslow (render en servidor)      │
@@ -43,7 +43,8 @@ Un solo sitio en `maslowcg.com`, con un solo diseño y un solo inicio de sesión
 
 | Decisión | Motivo |
 |---|---|
-| **Next.js 16 + Tailwind 4** (su preferencia) | SEO, rendimiento en celular, despliegue sencillo en Vercel. |
+| **Next.js 16 + Tailwind 4** (su preferencia) | SEO, rendimiento en celular, despliegue sencillo. |
+| **Netlify + Supabase en planes gratuitos** | Requisito: operar sin costo. Netlify permite uso comercial en su plan gratuito; las vistas previas por rama no consumen créditos. Los CV se suben directo del navegador a Supabase para no rebasar el límite de tamaño de las funciones gratuitas. |
 | **Modelo de caché clásico** (sin *Cache Components*) | La app tiene mucha sesión y cookies; el modelo clásico es más predecible. Las páginas públicas usan ISR (se regeneran cada pocos minutos y al publicar). |
 | **Supabase** (su preferencia) | Postgres, autenticación, almacenamiento privado y RLS en un solo servicio. |
 | **Portal propio como CMS** | Usted edita textos del sitio y artículos del blog desde `/portal/contenido`, con el mismo usuario. Evita otra cuenta y otro costo (Sanity, Contentful…). |
@@ -310,36 +311,42 @@ Además de lo anterior: usuarios y roles, contenido del sitio y blog, bitácora 
 
 ---
 
-## 9. Costos mensuales estimados
+## 9. Costos mensuales
 
-> Precios de lista aproximados en USD a diciembre de 2026. **Verifíquelos al contratar**; pueden cambiar.
+> **Requisito: 0 USD/mes.** Límites aproximados a diciembre de 2026; verifíquelos en cada servicio, pueden cambiar.
 
-| Servicio | Plan recomendado | Costo aprox. | Para qué |
-|---|---|---|---|
-| **Vercel** | Pro (1 usuario) | ~20 USD | Hospedaje del sitio. El plan gratuito (Hobby) **no permite uso comercial**. |
-| **Supabase** | Pro | ~25 USD | Base de datos, usuarios y CV. Incluye respaldos diarios. El gratuito se pausa por inactividad y no tiene respaldos. |
-| **Resend** | Gratis (3,000 correos/mes, 100/día) → Pro ~20 USD si se rebasa | 0–20 USD | Correos de confirmación, alertas y avisos. |
-| **Cloudflare Turnstile** | Gratis | 0 | Anti-bots en formularios. |
-| **GA4** / **Plausible** | GA4 gratis / Plausible desde ~9 USD | 0–9 USD | Analítica web. |
-| **Dominio** | Se queda en Bluehost | Sin cambio | Solo se cambian registros DNS. |
-| **Total** | | **≈ 45–75 USD/mes** (≈ 850–1,400 MXN) | |
+| Servicio | Plan | Costo | Límite relevante | Para qué |
+|---|---|---|---|---|
+| **Netlify** | Free | 0 | 300 créditos/mes; cada publicación de producción cuesta 15 (vistas previas gratis) | Hospedaje del sitio. |
+| **Supabase** | Free | 0 | 500 MB de base, 1 GB de archivos (≈ 2,000–5,000 CV), 50,000 usuarios activos/mes; se pausa tras ~7 días sin actividad (la tarea diaria lo evita); sin respaldos (se cubren con GitHub Actions) | Base de datos, usuarios y CV. |
+| **Resend** | Free | 0 | 3,000 correos/mes, 100/día, 1 dominio | Correos de confirmación, alertas y avisos. |
+| **Cloudflare Turnstile** | Free | 0 | — | Anti-bots en formularios. |
+| **GitHub Actions** | Free (repo público) | 0 | Las tareas programadas se desactivan tras 60 días sin cambios en el repo (se reactivan con un clic) | Tarea diaria de respaldo, respaldo semanal cifrado, preparar el sitio. |
+| **GA4** | Free | 0 | — | Analítica web **[PENDIENTE: confirmar GA4 o Plausible, que es de pago]**. |
+| **Dominio y correo** | Se quedan en Bluehost | Sin cambio | — | Solo se cambian los registros DNS del sitio. |
+| **Total** | | **0 USD/mes** | | |
 
-Cuando el sitio nuevo esté en producción se podría cancelar el hospedaje de Bluehost, **siempre y cuando** el correo `@maslowcg.com` no dependa de él **[PENDIENTE: proveedor de correo]**.
+**Cuándo convendría pagar** (no antes): si se rebasan 100 correos al día (Resend Pro ~20 USD), si los CV pasan de ~1 GB o se quieren respaldos diarios de archivos (Supabase Pro ~25 USD), o si se publican más de ~15 cambios al mes (Netlify Pro). Ningún cambio de plan requiere tocar el código.
+
+Cuando el sitio nuevo esté en producción se podría cancelar el hospedaje web de Bluehost, **siempre y cuando** el dominio y el correo `@maslowcg.com` no dependan de él **[PENDIENTE: proveedor de correo]**.
 
 ---
 
 ## 10. Cuentas que usted debe crear (yo no creo cuentas ni manejo contraseñas)
 
-| # | Cuenta | Dónde | Qué me pasa / dónde se pega |
-|---|---|---|---|
-| 1 | **Supabase** | supabase.com → New project (región *East US*), plan Pro | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (*Publishable key*, `sb_publishable_…`) y `SUPABASE_SECRET_KEY` (*Secret key*, `sb_secret_…`) (Project Settings → API Keys) |
-| 2 | **Vercel** | vercel.com → Import Git Repository → `peke-producciones/maslowcg`, plan Pro | Pegar **todas** las variables en Settings → Environment Variables |
-| 3 | **Resend** | resend.com → Domains → `maslowcg.com` (agregar los registros DNS que indique) | `RESEND_API_KEY` y `CORREO_REMITENTE` (p. ej. `Maslow <vacantes@maslowcg.com>`). También se configura como SMTP en Supabase → Auth → SMTP |
-| 4 | **Cloudflare Turnstile** | dash.cloudflare.com → Turnstile → Add site (no requiere mover el DNS) | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` |
-| 5 | **GA4** o **Plausible** | analytics.google.com o plausible.io | `NEXT_PUBLIC_GA_ID` o `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` |
-| 6 | *(Opcional)* **Google OAuth** | console.cloud.google.com → Credenciales → ID de cliente OAuth | Se pega en Supabase → Auth → Providers → Google (no en el código) |
+Paso a paso, con la ubicación exacta de cada llave: [guia-cuentas-gratis.md](guia-cuentas-gratis.md).
 
-Las llaves van **solo** en `.env.local` (en su computadora, ignorado por Git) y en las variables de entorno de Vercel. La lista completa y comentada está en `.env.example`.
+| # | Cuenta | Dónde | Qué se copia / dónde se pega |
+|---|---|---|---|
+| 1 | **Supabase** | supabase.com → New project (región *East US*), plan Free | Project URL, *Publishable key* (`sb_publishable_…`), *Secret key* (`sb_secret_…`) y cadena *Session pooler* → Netlify y GitHub Secrets |
+| 2 | **Resend** | resend.com → Domains → `maslowcg.com` (registros DNS en Bluehost, en subdominios: no afectan el correo) | `RESEND_API_KEY` → Netlify; también como contraseña SMTP en Supabase → Auth → SMTP |
+| 3 | **Netlify** | netlify.com → Sign up with GitHub → importar `peke-producciones/maslowcg` (rama `main`), plan Free | Pegar las variables en Project configuration → Environment variables |
+| 4 | **Cloudflare Turnstile** | dash.cloudflare.com → Turnstile → Add widget (no requiere mover el DNS) | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` → Netlify (solo Production) |
+| 5 | **GitHub** (ya existe) | Repositorio → Settings → Secrets and variables → Actions | `SUPABASE_DB_URL`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `CRON_SECRET`, `RESPALDO_CLAVE`; variable `SITIO_URL` |
+| 6 | **GA4** | analytics.google.com | `NEXT_PUBLIC_GA_ID` → Netlify |
+| 7 | *(Opcional)* **Google OAuth** | console.cloud.google.com → Credenciales → ID de cliente OAuth | Se pega en Supabase → Auth → Providers → Google (no en el código) |
+
+Las llaves van **solo** en `.env.local` (en su computadora, ignorado por Git), en las variables de entorno de Netlify y en los secretos de GitHub. La lista completa y comentada está en `.env.example`.
 
 ---
 

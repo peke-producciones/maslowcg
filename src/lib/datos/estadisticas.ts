@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { env } from "@/lib/env";
 import type { crearClienteServidor } from "@/lib/supabase/server";
 
 type Sb = Awaited<ReturnType<typeof crearClienteServidor>>;
@@ -80,7 +81,7 @@ export async function obtenerEstadisticas(sb: Sb, f: FiltrosEstadisticas) {
     p_desde: f.desde, p_hasta: f.hasta,
     p_area: f.area ?? undefined, p_reclutador: f.reclutador ?? undefined,
     // Las vacantes de ejemplo solo cuentan fuera de producción.
-    p_demo: process.env.VERCEL_ENV !== "production",
+    p_demo: !env.esProduccion,
   });
   if (error) throw new Error(`[estadisticas] ${error.message}`);
   return data as unknown as Estadisticas;

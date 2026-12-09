@@ -1,0 +1,49 @@
+# Respaldo semanal CIFRADO de la base de datos (Supabase gratis no incluye respaldos).
+# El repositorio es público: el archivo se cifra con una contraseña antes de guardarse,
+# así que sin la contraseña nadie puede leerlo. Se conserva 30 días en GitHub → Actions.
+#
+# Configure en GitHub → Settings → Secrets and variables → Actions → Secrets:
+#   SUPABASE_DB_URL   Supabase → Connect → "Session pooler" (cadena postgresql://…, incluye la contraseña)
+#   RESPALDO_CLAVE    contraseña larga para cifrar (guárdela en un lugar seguro: sin ella no se puede restaurar)
+#
+# Restaurar: descargar el artefacto, descifrar y cargar:
+#   gpg --decrypt respaldo.sql.gz.gpg | gunzip > respaldo.sql
+#   psql "CADENA_DE_CONEXION_DEL_PROYECTO_NUEVO" -f respaldo.sql
+# Nota: incluye la base de datos (candidatos, vacantes, postulaciones…), no los PDF de Storage.
+name: Respaldo semanal
+
+on:
+  schedule:
+    - cron: "23 9 * * 0" # domingos, 3:23 h en Monterrey
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  respaldo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Exportar y cifrar
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          RESPALDO_CLAVE: ${{ secrets.RESPALDO_CLAVE }}
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ] || [ -z "$RESPALDO_CLAVE" ]; then
+            echo "Faltan los secretos SUPABASE_DB_URL o RESPALDO_CLAVE; no se hace respaldo."
+            exit 0
+          fi
+          set -o pipefail
+          docker run --rm -e PGURL="$SUPABASE_DB_URL" postgres:17 \
+            sh -c 'pg_dump "$PGURL" --schema=public --schema=auth --no-owner --no-privileges --quote-all-identifiers' \
+            | gzip -9 \
+            | gpg --batch --yes --symmetric --cipher-algo AES256 --passphrase "$RESPALDO_CLAVE" -o respaldo.sql.gz.gpg
+          ls -lh respaldo.sql.gz.gpg
+      - name: Guardar (30 días)
+        if: hashFiles('respaldo.sql.gz.gpg') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: respaldo-${{ github.run_id }}
+          path: respaldo.sql.gz.gpg
+          retention-days: 30

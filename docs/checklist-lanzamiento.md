@@ -1,6 +1,6 @@
 # Checklist de lanzamiento — maslowcg.com
 
-Marque cada punto al completarlo. **Las cuentas y llaves las crea usted**; las llaves se pegan solo en `.env.local` y en Vercel → Settings → Environment Variables (nunca en el código ni en el chat).
+Marque cada punto al completarlo. **Las cuentas y llaves las crea usted**; las llaves se pegan solo en `.env.local`, en Netlify → Environment variables y en GitHub → Secrets (nunca en el código ni en el chat). El paso a paso de las cuentas gratuitas está en [guia-cuentas-gratis.md](guia-cuentas-gratis.md).
 
 ---
 
@@ -20,56 +20,46 @@ Todo lo marcado **PENDIENTE** se ve en el sitio con una etiqueta gris. Búsquelo
 - [ ] Exportación de la base de datos del portal anterior y tabla **categoría vieja → área** (`scripts/importar-vacantes.ts`, `CATEGORIAS`).
 - [ ] ¿Se migran los candidatos del portal anterior? (hoy: no).
 
-## B. Cuentas y servicios
+## B. Cuentas y servicios (todo en plan gratuito)
 
-- [ ] **Supabase** (plan Pro, región cercana a Vercel, p. ej. East US). Anotar URL, *Publishable key* y *Secret key* (Project Settings → API Keys).
-- [ ] **Resend**: dominio `maslowcg.com` verificado (registros SPF/DKIM que indique). Crear API key.
-- [ ] **Cloudflare Turnstile**: sitio para `maslowcg.com` y `www.maslowcg.com`. Anotar llave de sitio y secreta.
-- [ ] **Vercel** (plan Pro, por Cron y tiempos de función): importar `peke-producciones/maslowcg`.
-- [ ] Analítica: GA4 **o** Plausible (una).
+Detalle en [guia-cuentas-gratis.md](guia-cuentas-gratis.md), secciones 1 a 7.
+
+- [ ] Rama `claude/bold-bardeen-vf7yhq` unida a `main` (Netlify publica `main`).
+- [ ] **Supabase** Free (región East US). Anotar Project URL, *Publishable key*, *Secret key* y cadena *Session pooler*.
+- [ ] **Resend** Free: dominio `maslowcg.com` verificado (registros en subdominios `send` y `resend._domainkey`, no tocan el correo actual). API key con *Sending access*.
+- [ ] **Cloudflare Turnstile**: widget con el dominio de Netlify (y después `maslowcg.com`, `www.maslowcg.com`).
+- [ ] **Netlify** Free: proyecto importado de `peke-producciones/maslowcg`, rama `main`.
+- [ ] Analítica: GA4 **o** Plausible (una) **[PENDIENTE]**. GA4 es gratis.
 - [ ] *(Opcional)* Google OAuth para "Continuar con Google".
-- [ ] Recomendado: volver **privado** el repositorio en GitHub.
 
-## C. Base de datos (Supabase de producción)
+## C. Base de datos (Supabase)
 
-- [ ] Vincular y aplicar migraciones (desde una computadora con la CLI de Supabase):
-
-```bash
-supabase link --project-ref SU_PROJECT_REF
-```
-
-```bash
-supabase db push
-```
-
+- [ ] GitHub → Secrets: `SUPABASE_DB_URL`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `CRON_SECRET`, `RESPALDO_CLAVE` (y `EQUIPO_CORREO_JAVIER`, `EQUIPO_CORREO_DANIEL`). Variable: `SITIO_URL`.
+- [ ] GitHub → Actions → **Preparar sitio** → `base-de-datos` (aplica `supabase/migrations`). Con la CLI también se puede: `supabase db push --remote="CADENA_SESSION_POOLER"`.
 - [ ] Verificar que existan los buckets `cvs`, `fotos` (privados) y `publico` (Storage).
-- [ ] Correr la verificación de seguridad contra un entorno de prueba: `npm run test:rls`.
+- [ ] Correr la verificación de seguridad contra un entorno de prueba (nunca contra producción: crea usuarios de prueba): `npm run test:rls`.
 
 ### Auth (Supabase → Authentication)
 
-- [ ] **URL Configuration** → Site URL: `https://maslowcg.com`. Redirect URLs: `https://maslowcg.com/**` y `https://www.maslowcg.com/**` (más la URL de vista previa de Vercel si se usará).
+- [ ] **URL Configuration** → Site URL: la dirección de Netlify (`https://<nombre>.netlify.app`); al cambiar de dominio, `https://maslowcg.com`. Redirect URLs: `https://<nombre>.netlify.app/**`, `https://*--<nombre>.netlify.app/**` (vistas previas), `http://localhost:3000/**` y, al cambiar de dominio, `https://maslowcg.com/**` y `https://www.maslowcg.com/**`.
 - [ ] **Sign In / Providers → Email**: confirmación de correo **activada**, OTP de **6 dígitos**, expiración 3600 s.
 - [ ] **Email Templates**: copiar asunto y contenido de `supabase/templates/` (`confirmacion.html` → Confirm signup, `recuperacion.html` → Reset password, `invitacion.html` → Invite user, `cambio-correo.html` → Change email). Los asuntos están en `supabase/config.jsonc` → `auth.email.template`. Deben conservar `{{ .Token }}`.
 - [ ] **SMTP**: usar Resend (host `smtp.resend.com`, puerto 465, usuario `resend`, contraseña = API key de Resend, remitente `vacantes@maslowcg.com`). Sin esto Supabase limita a pocos correos por hora.
-- [ ] **Rate limits** de correo acordes al SMTP.
+- [ ] **Rate limits** de correo acordes al SMTP (Resend gratis: 100 correos al día).
 - [ ] *(Opcional)* Google: pegar Client ID y Secret en Providers → Google y poner `NEXT_PUBLIC_GOOGLE_LOGIN=true`.
 
-## D. Vercel
+## D. Netlify
 
-- [ ] Variables de entorno (Production y Preview) según `.env.example`:
-  `NEXT_PUBLIC_SITE_URL=https://maslowcg.com`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `RESEND_API_KEY`, `CORREO_REMITENTE`, `CORREO_AVISOS_INTERNOS`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_GA_ID` o `NEXT_PUBLIC_PLAUSIBLE_DOMAIN`, `CRON_SECRET` (cadena aleatoria larga), `EQUIPO_CORREO_JAVIER`, `EQUIPO_CORREO_DANIEL`.
-- [ ] **No** definir `EQUIPO_PASSWORD_LOCAL` en Vercel (solo desarrollo).
-- [ ] Desplegar y revisar en la URL de vista previa (`*.vercel.app`): el sitio no se indexa fuera de producción (robots bloquea todo).
-- [ ] Settings → Cron Jobs: aparece `/api/cron/diario` (diario 7:17 h Monterrey).
-- [ ] Domains: agregar `maslowcg.com` y `www.maslowcg.com` (redirigir www → raíz).
+- [ ] Variables de entorno según `.env.example`: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `RESEND_API_KEY`, `CORREO_REMITENTE`, `CORREO_AVISOS_INTERNOS`, `CRON_SECRET` (el mismo de GitHub), `EQUIPO_CORREO_JAVIER`, `EQUIPO_CORREO_DANIEL`, `NEXT_PUBLIC_GA_ID` o `NEXT_PUBLIC_PLAUSIBLE_DOMAIN`. Turnstile (`NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`) **solo en el contexto Production**.
+- [ ] `NEXT_PUBLIC_SITE_URL` **solo** cuando se use maslowcg.com (mientras tanto, Netlify da la dirección). **No** definir `EQUIPO_PASSWORD_LOCAL`.
+- [ ] Mientras el sitio viva en `*.netlify.app` no se indexa (robots bloquea todo) y las estadísticas incluyen datos DEMO. Con `NEXT_PUBLIC_SITE_URL=https://maslowcg.com` en producción, sí se indexa.
+- [ ] *Branch deploys*: **All**; *Deploy Previews*: activado (gratis). Cada publicación de `main` cuesta 15 de los 300 créditos mensuales: agrupar cambios.
+- [ ] Netlify → **Logs → Functions** → `tarea-programada`: corre cada hora (solo en producción).
+- [ ] Domains (al aprobar): agregar `maslowcg.com` y `www.maslowcg.com`.
 
 ## E. Datos iniciales
 
-- [ ] Invitar al equipo (envía los correos de invitación):
-
-```bash
-npm run equipo:crear
-```
+- [ ] Invitar al equipo: GitHub → Actions → **Preparar sitio** → `equipo` (o `npm run equipo:crear` con las llaves en `.env.local`).
 
 - [ ] Cada persona abre su invitación, crea su contraseña y entra a `/portal`.
 - [ ] Importar vacantes (primero simular, revisar la lista de "Revisar antes de publicar" y las categorías sin área):
@@ -83,21 +73,20 @@ npm run vacantes:importar -- importaciones/vacantes.csv
 ```
 
 - [ ] Las reclutadoras revisan los borradores y publican (máximo 20 a la vez).
-- [ ] Borrar las vacantes de ejemplo:
-
-```bash
-npm run vacantes:demo -- --borrar
-```
+- [ ] Borrar las vacantes de ejemplo: GitHub → Actions → **Preparar sitio** → `borrar-demo`.
 
 - [ ] Revisar textos editables y ajustes en Portal → Contenido (límite, aprobación, retención).
 - [ ] Borrar el archivo de exportación de la computadora cuando ya no se necesite.
 
-## F. DNS (cambio de WordPress a Vercel)
+## F. DNS (cambio de WordPress a Netlify)
 
-- [ ] Antes: anotar **todos** los registros DNS actuales. **Conservar MX, SPF, DKIM y DMARC** del correo de Maslow.
+El dominio y el correo siguen en Bluehost; solo cambian los registros del sitio. Detalle en [guia-cuentas-gratis.md](guia-cuentas-gratis.md), sección 9.
+
+- [ ] Antes: anotar **todos** los registros DNS actuales. **Conservar MX, SPF, DKIM, DMARC** del correo de Maslow y los de Resend.
 - [ ] Bajar el TTL a 300 s un día antes.
-- [ ] Apuntar `@` (A `76.76.21.21`) y `www` (CNAME `cname.vercel-dns.com`) según indique Vercel.
-- [ ] Verificar HTTPS activo en ambos.
+- [ ] Apuntar `@` (registro A) y `www` (CNAME a `<nombre>.netlify.app`) según indique Netlify → Domain management.
+- [ ] Verificar HTTPS activo en ambos (Netlify emite el certificado solo).
+- [ ] Netlify: `NEXT_PUBLIC_SITE_URL=https://maslowcg.com` y volver a publicar. GitHub: variable `SITIO_URL=https://maslowcg.com`. Supabase: Site URL y Redirect URLs. Turnstile: agregar los dominios.
 - [ ] Probar que el correo corporativo sigue recibiendo y enviando.
 
 ## G. Verificación después del cambio
@@ -115,7 +104,7 @@ npm run vacantes:demo -- --borrar
 - [ ] **Prueba de resultados enriquecidos** de Google en 2–3 vacantes (JobPosting válido, sin advertencias críticas).
 - [ ] Vista previa al compartir en WhatsApp, LinkedIn y Facebook (imagen Open Graph de la vacante).
 - [ ] Analítica: aparecen visitas; en Portal → Estadísticas aparecen vistas y postulaciones.
-- [ ] Al día siguiente: la tarea diaria corrió (Vercel → Logs, buscar `[cron] diario`).
+- [ ] Al día siguiente: la tarea corrió (Netlify → Logs → Functions → `tarea-programada`, y GitHub → Actions → *Tarea programada* en verde).
 
 ## H. Calidad (ya verificado en desarrollo; repetir en producción)
 
@@ -126,8 +115,9 @@ npm run vacantes:demo -- --borrar
 
 ## I. Operación
 
-- [ ] Respaldos: Supabase Pro incluye respaldos diarios; considerar Point-in-Time Recovery.
-- [ ] Alertas de Vercel por errores 5xx.
+- [ ] Respaldos: GitHub → Actions → *Respaldo semanal* en verde cada domingo (cifrado, 30 días). Descargar uno al mes y guardarlo fuera de GitHub. Los PDF de CV no se respaldan: si se necesitara, Supabase Pro los incluye.
+- [ ] Revisar una vez al mes el consumo: Netlify (créditos, 300/mes) y Supabase → Usage (500 MB de base, 1 GB de archivos).
+- [ ] Si GitHub avisa que desactivó una tarea programada (60 días sin cambios en el repositorio), reactivarla en Actions → *Enable workflow*.
 - [ ] Revisar mensualmente la bitácora y los usuarios activos del portal (desactivar a quien ya no esté).
 - [ ] Rotar `CRON_SECRET` y las llaves si alguien con acceso deja el equipo.
 - [ ] Dar de baja WordPress y el portal anterior (después de 30 días sin incidencias), conservando un respaldo.

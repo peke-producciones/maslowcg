@@ -569,6 +569,9 @@ isOneToOne: false
 "consumir_rate_limit":
 { Args: { "p_clave": string,"p_maximo": number,"p_ventana_segundos": number }; Returns: boolean
                            },
+"cvs_huerfanos":
+{ Args: { "p_limite"?: number }; Returns: string[]
+                           },
 "es_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },

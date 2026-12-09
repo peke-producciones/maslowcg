@@ -1,0 +1,82 @@
+# Preparar el sitio sin instalar nada en su computadora.
+# GitHub → Actions → "Preparar sitio" → Run workflow → elija la acción.
+#
+#   base-de-datos   crea o actualiza las tablas, permisos y textos (migraciones de supabase/migrations)
+#   equipo          envía la invitación por correo a las personas de src/config/equipo.ts
+#   vacantes-demo   carga 10 vacantes de ejemplo (marcadas DEMO, no se indexan)
+#   borrar-demo     elimina las vacantes de ejemplo
+#
+# Secretos (Settings → Secrets and variables → Actions → Secrets):
+#   SUPABASE_DB_URL        Supabase → Connect → "Session pooler" (para base-de-datos)
+#   SUPABASE_URL           Supabase → Project Settings → Data API → Project URL
+#   SUPABASE_SECRET_KEY    Supabase → Project Settings → API Keys → Secret key (sb_secret_…)
+#   EQUIPO_CORREO_JAVIER, EQUIPO_CORREO_DANIEL   (opcionales; sin ellos se omiten)
+# Variable (pestaña Variables):
+#   SITIO_URL              p. ej. https://maslowcg.netlify.app (sin diagonal final)
+# Solo quien tiene permiso de escritura en el repositorio puede ejecutarlo.
+name: Preparar sitio
+
+on:
+  workflow_dispatch:
+    inputs:
+      accion:
+        description: "¿Qué hacer?"
+        required: true
+        type: choice
+        options:
+          - base-de-datos
+          - equipo
+          - vacantes-demo
+          - borrar-demo
+
+permissions:
+  contents: read
+
+concurrency:
+  group: preparar-sitio
+  cancel-in-progress: false
+
+jobs:
+  preparar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Base de datos (migraciones)
+        if: inputs.accion == 'base-de-datos'
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then echo "::error::Falta el secreto SUPABASE_DB_URL"; exit 1; fi
+          npx --yes supabase@3.5.0 db push --remote="$SUPABASE_DB_URL" --include-all --yes
+
+      - name: Instalar dependencias
+        if: inputs.accion != 'base-de-datos'
+        run: npm ci --ignore-scripts
+
+      - name: Ejecutar
+        if: inputs.accion != 'base-de-datos'
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          NEXT_PUBLIC_SITE_URL: ${{ vars.SITIO_URL }}
+          EQUIPO_CORREO_JAVIER: ${{ secrets.EQUIPO_CORREO_JAVIER }}
+          EQUIPO_CORREO_DANIEL: ${{ secrets.EQUIPO_CORREO_DANIEL }}
+          ACCION: ${{ inputs.accion }}
+        run: |
+          if [ -z "$NEXT_PUBLIC_SUPABASE_URL" ] || [ -z "$SUPABASE_SECRET_KEY" ]; then
+            echo "::error::Faltan los secretos SUPABASE_URL o SUPABASE_SECRET_KEY"; exit 1
+          fi
+          case "$ACCION" in
+            equipo)
+              if [ -z "$NEXT_PUBLIC_SITE_URL" ]; then echo "::error::Falta la variable SITIO_URL"; exit 1; fi
+              npm run equipo:crear ;;
+            vacantes-demo) npm run vacantes:demo ;;
+            borrar-demo)   npm run vacantes:demo -- --borrar ;;
+          esac

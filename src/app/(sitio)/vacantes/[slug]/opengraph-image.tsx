@@ -19,7 +19,7 @@ export default async function Imagen({ params }: { params: Promise<{ slug: strin
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", background: "#002857", padding: 72, fontFamily: "Montserrat", position: "relative" }}>
         <PanalOg />
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
+          { }
           <img src={logo} alt="" height={56} style={{ height: 56 }} />
           <div style={{ display: "flex", padding: "10px 22px", borderRadius: 999, background: "#1CBBF9", color: "#001938", fontSize: 24, fontWeight: 700 }}>Vacante</div>
         </div>

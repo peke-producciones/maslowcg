@@ -55,7 +55,7 @@ export function FormularioArticulo({ a }: { a?: Record<string, string | boolean 
       <AreaTexto etiqueta="Contenido (Markdown)" name="contenido" rows={16} defaultValue={t("contenido")} error={e.contenido}
         ayuda="## Subtítulo, **negritas**, *cursivas*, listas con - y enlaces [texto](https://…)." className="[&_textarea]:font-mono [&_textarea]:text-sm" />
       <div className="grid gap-4 sm:grid-cols-2">
-        <Campo etiqueta="Imagen principal" name="imagen" type="file" accept="image/jpeg,image/png,image/webp" opcional error={e.imagen} ayuda="JPG, PNG o WebP, máximo 5 MB." />
+        <Campo etiqueta="Imagen principal" name="imagen" type="file" accept="image/jpeg,image/png,image/webp" opcional error={e.imagen} ayuda="JPG, PNG o WebP, máximo 3 MB." />
         <Campo etiqueta="Descripción de la imagen (texto alternativo)" name="imagen_alt" opcional defaultValue={t("imagen_alt")} />
       </div>
       <Casilla etiqueta="Publicado (visible en el blog)" name="publicado" defaultChecked={Boolean(v.publicado)} />
