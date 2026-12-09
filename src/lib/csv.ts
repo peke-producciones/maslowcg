@@ -3,7 +3,7 @@ export function aCsv(filas: (string | number | null | undefined)[][]) {
   const celda = (v: string | number | null | undefined) => {
     const t = v === null || v === undefined ? "" : String(v);
     // Evita inyección de fórmulas al abrir en Excel.
-    const seguro = /^[=+\-@\t\r]/.test(t) ? `'${t}` : t;
+    const seguro = typeof v === "string" && /^[=+\-@\t\r]/.test(t) ? `'${t}` : t;
     return /[",\n;]/.test(seguro) ? `"${seguro.replace(/"/g, '""')}"` : seguro;
   };
   return "﻿" + filas.map((f) => f.map(celda).join(",")).join("\r\n");

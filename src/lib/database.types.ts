@@ -572,6 +572,12 @@ isOneToOne: false
 "es_staff":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"estadisticas":
+{ Args: { "p_area"?: number,"p_demo"?: boolean,"p_desde": string,"p_hasta": string,"p_reclutador"?: string }; Returns: Json
+                           },
+"estadisticas_kpis":
+{ Args: { "p_area": number,"p_demo": boolean,"p_desde": string,"p_hasta": string,"p_reclutador": string }; Returns: Json
+                           },
 "f_unaccent":
 { Args: { "texto": string }; Returns: string
                            },

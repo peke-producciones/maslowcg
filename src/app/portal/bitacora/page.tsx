@@ -9,7 +9,7 @@ import { requerirAdmin } from "@/lib/sesion";
 export const metadata: Metadata = { title: "Bitácora" };
 
 const nombres: Record<string, string> = {
-  contactos: "Cotización",
+  contactos: "Cotización", estadisticas: "Estadísticas",
   vacantes: "Vacante", vacantes_privado: "Datos internos", postulaciones: "Postulación", perfiles: "Usuario",
   articulos: "Artículo", contenido_sitio: "Texto del sitio", candidatos: "Candidatos",
 };
